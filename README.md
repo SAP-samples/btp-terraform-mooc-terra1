@@ -7,6 +7,9 @@
 
 This repository contains the code samples used throughout the course "Getting Started with Terraform on SAP BTP".
 
+> [!WARNING]
+> These samples include shortcuts for learning in an SAP BTP trial account and must not be used unchanged in production. In particular, the provisioning workflow reuses one username/password identity for BTP and Cloud Foundry. If that identity has global-account administrator rights, compromise of its credentials exposes those privileges. For production, we recommend stronger authentication setups such as X.509 certificate authentication or short-lived JWT-based authentication, where supported by the selected providers and identity setup, together with dedicated automation identities and least-privilege permissions. See the [demo security limitations and production requirements](./units/unit_4/lesson_2/README.md#demo-security-limitations) before running or adapting the workflow.
+
 ## Prerequisites
 
 There are some requirements you must fulfill before being able to start with the coding exercises using the Terraform provider for SAP BTP. The prerequisites are:

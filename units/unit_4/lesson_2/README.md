@@ -124,14 +124,37 @@ Success, we made the information that we would like to hand over to our develope
 
 To make things more tangible we created a sample setup of this lesson using [GitHub Issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/about-issues) including the [issue form feature](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms) for the request a [GitHub Action](https://docs.github.com/en/actions) to execute the setup and a [GitHub environment](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment) to model the approval.
 
+### Demo security limitations
+
+> [!WARNING]
+> This workflow is a teaching example for an isolated trial account. It must not be used unchanged in production or with credentials that also grant access to production accounts.
+
+The sample deliberately reuses `BTP_USERNAME` and `BTP_PASSWORD` for both BTP provisioning and Cloud Foundry authentication (`CF_USER` and `CF_PASSWORD`). This simplifies course setup but is a security shortcut. When the configured user is a global-account administrator, the workflow can exercise those broad privileges on every run, including privileges unnecessary for the Cloud Foundry step. Compromise of the credentials exposes all permissions granted to that identity.
+
+The sample does not implement separate automation identities, least-privilege role assignments, or credential rotation. Platform audit records identify the shared authenticated user, so they alone cannot distinguish a workflow run from that user's manual actions. GitHub issue, approval, and run records provide additional context, but require correlation with platform logs.
+
+Before adapting this example for production:
+
+- Use separate, dedicated automation identities for BTP and Cloud Foundry, with distinct credentials; do not reuse a person's login. Separate secret names pointing to the same identity do not provide privilege separation.
+- For production, we recommend stronger authentication setups such as X.509 certificate authentication or short-lived JWT-based authentication, where supported by the selected providers and identity setup. Verify support separately for BTP and Cloud Foundry. Protect certificate private keys, manage certificate renewal and revocation, and restrict JWT issuer, audience, lifetime, and permissions as supported by the authentication flow. These mechanisms do not replace least-privilege role assignments or audit controls.
+- Grant only the roles needed for the actual operations and scope them to the relevant directory, subaccount, organization, or space where supported. Keep any required global-account administration in a separately controlled provisioning stage; ordinary Cloud Foundry operations must not carry those privileges.
+- Isolate privileged provisioning and Cloud Foundry work in separate jobs with separate runners and protected environments. Make only the credentials needed for each stage available to it; splitting identities within the same job is insufficient to contain a compromised runner.
+- Configure required reviewers and deployment restrictions on the GitHub environments, and store credentials as environment secrets. The `environment: dev` entry alone does not enforce approval. Review workflow changes and validate issue input before passing it to shell commands or Terraform.
+- Define credential ownership, expiry, rotation, and revocation procedures. Prefer short-lived credentials where supported by the chosen provider and identity setup; otherwise rotate stored passwords through your secret management process. Revoke demo credentials after the exercise.
+- Retain and correlate platform audit logs with the GitHub requester, approver, workflow run, and deployed revision so actions can be traced to a specific automation execution.
+
+These are requirements for adapting the demo, not controls implemented by this sample. Documenting the shortcut does not reduce the permissions of the configured identity.
+
+### Demo flow and samples
+
 The flow is:
 
 1. A team requests a new subaccount via an issue. The requester has to enter some basic information into the form.
-1. Once the issue is created a GitHub Action workflow pics up the issue. The workflow is attached to a GitHub deployment environment. Consequently a approval needs to be done by the admin team.
+1. Once the issue is created a GitHub Action workflow picks up the issue. The workflow is attached to a GitHub deployment environment. Configure required reviewers on that environment so the admin team must approve before provisioning starts.
 1. After the approval the workflow extracts the information from the issue and starts the provisioning. First the subaccount and the Cloud Foundry Environment get created. The output is used in the second step to create the Cloud Foundry space.
 1. Once the deployment finished successfully the issue gets updated with the output relevant for the development team i.e., the URL of the subaccount and the Cloud Foundry space, as well as the API endpoint of the Cloud Foundry environment.
 
-You find the code in the directory `.github/samples`:
+You find the code in this lesson's `samples` directory:
 
 - The issue template [`account_request.yml`](samples/account_request.yml)
 - The GitHub Action workflow [`project-provisioning.yml`](samples/project-provisioning.yml)
