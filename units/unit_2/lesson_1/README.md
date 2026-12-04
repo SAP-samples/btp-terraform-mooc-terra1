@@ -45,7 +45,10 @@ With this configuration we told Terraform which provider and provider version to
 
 ### Setting of environment variables
 
-In general the Terraform provider for SAP BTP provides several ways to do the authentication. You find the list in the documentation of the [optional parameters](https://registry.terraform.io/providers/SAP/btp/latest/docs#optional) of the Terraform provider. In this tutorial we will use the authentication via username and password. As a good practice we provide this values via environment variables that will be fetched by the provider during execution. As described in the documentation we must set values for `BTP_USERNAME` and `BTP_PASSWORD`.
+In general the Terraform provider for SAP BTP provides several ways to do the authentication. You find the list in the documentation of the [optional parameters](https://registry.terraform.io/providers/SAP/btp/latest/docs#optional) of the Terraform provider. In this tutorial we use username/password authentication as a teaching shortcut. We provide these values via environment variables to keep them out of the Terraform configuration; this does not add a second authentication factor. As described in the documentation we must set values for `BTP_USERNAME` and `BTP_PASSWORD`.
+
+> [!WARNING]
+> Follow the [authentication limitations](../../../README.md#authentication-limitations) and use a dedicated learning identity. Do not disable MFA on your personal SAP Universal ID or corporate identity. If your identity requires MFA, use an approved supported authentication method or follow the walkthrough without executing these password-based steps.
 
 Setting the values depends on the operating system you are using:
 

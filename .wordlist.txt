@@ -1,3 +1,4 @@
+approver
 APIs
 autocompletion
 Backend
@@ -38,6 +39,7 @@ init
 json
 JSON
 jq
+JWT
 Kyma
 Kubernetes
 lifecycle
