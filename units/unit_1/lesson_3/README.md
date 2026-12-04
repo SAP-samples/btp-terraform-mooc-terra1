@@ -49,6 +49,9 @@ If you want to use the one called `Terraform devcontainer - with env file` you m
 
 ### Creating the devcontainer.env file
 
+> [!WARNING]
+> Use credentials for a dedicated learning identity as described in the [authentication limitations](../../../README.md#authentication-limitations). Do not disable MFA on your personal or corporate identity for this course. The file below contains plaintext passwords; never commit or share it, and remove it after the exercises.
+
 Open the cloned repository and create a new file called `devcontainer.env` file in the `.devcontainer/` directory (**not** the `.devcontainer/with_env_file/` directory), with the following environment variables:
 
 ```bash

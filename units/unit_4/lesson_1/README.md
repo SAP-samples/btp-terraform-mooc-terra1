@@ -68,6 +68,9 @@ variable "cf_api_url" {
 
 With the basic provider configuration in place, we must add the necessary information for authentication. According to the *Note* section of the provider [documentation](https://registry.terraform.io/providers/cloudfoundry/cloudfoundry/latest/docs#schema) we can provide username and password as environment variables as we already did it for the Terraform provider for SAP BTP depending on your operating system:
 
+> [!WARNING]
+> Reusing the learning identity's password for Cloud Foundry is a course shortcut. The same [authentication limitations](../../../README.md#authentication-limitations) apply: do not disable MFA on personal or corporate identities, and do not reuse credentials with production access. For production, use a separate automation identity and an approved authentication method supported by your Cloud Foundry provider and identity setup.
+
 - On Windows:
 
    ```pwsh
