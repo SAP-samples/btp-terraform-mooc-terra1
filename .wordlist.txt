@@ -5,6 +5,7 @@ Backend
 backend
 BTP
 btp
+cancelled
 checksum
 checksums
 CLA
@@ -34,6 +35,7 @@ https
 HCL
 HashiCorp
 hashicorp
+hostname
 IdP
 init
 json
@@ -75,6 +77,7 @@ terraform
 Terraform's
 Terraforming
 tf
+TLS
 TODO
 toolchain
 UIs
@@ -82,8 +85,10 @@ UI
 UUID
 UUIDs
 uuid
+untrusted
 VS
 walkthrough
+workspaces
 YAML
 yaml
 yml
