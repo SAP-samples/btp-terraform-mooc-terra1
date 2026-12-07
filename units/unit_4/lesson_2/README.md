@@ -145,6 +145,10 @@ Before adapting this example for production:
 
 These are requirements for adapting the demo, not controls implemented by this sample. Documenting the shortcut does not reduce the permissions of the configured identity.
 
+**Issue and workflow visibility:** This demo collects a space manager's email in an issue and posts account and space URLs back to that issue. Workflow logs can also contain submitted values and infrastructure identifiers. For a runnable exercise, use a private repository restricted to the intended participants and an isolated trial account. For public demonstrations, use synthetic requests and example outputs; synthetic emails will not provision real user roles. Approval gates do not hide submitted issue content.
+
+Before adapting this pattern for production, collect personal information through an access-controlled channel, restrict access to provisioning results and logs, and avoid logging personal information unnecessarily. URLs and account IDs are not credentials, but can reveal organizational context. This guidance does not enforce access restrictions or prevent disclosure on its own.
+
 ### Demo flow and samples
 
 The flow is:

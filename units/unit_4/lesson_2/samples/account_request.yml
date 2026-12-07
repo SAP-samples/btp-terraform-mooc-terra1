@@ -38,6 +38,11 @@ body:
         - PROD
     validations:
       required: true
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > The email below is visible to everyone who can read this issue, even before provisioning is approved. The workflow also posts account and space URLs here, and workflow logs can contain submitted values. Run this demo in a private repository restricted to the intended participants, using an isolated trial account. For public demonstrations, use synthetic requests and example outputs; synthetic emails will not provision real user roles.
   - type: input
     id: space-manager
     attributes:
