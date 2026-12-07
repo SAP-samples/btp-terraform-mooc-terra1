@@ -131,6 +131,8 @@ To make things more tangible we created a sample setup of this lesson using [Git
 
 The sample deliberately reuses `BTP_USERNAME` and `BTP_PASSWORD` for both BTP provisioning and Cloud Foundry authentication (`CF_USER` and `CF_PASSWORD`). This simplifies course setup but is a security shortcut. When the configured user is a global-account administrator, the workflow can exercise those broad privileges on every run, including privileges unnecessary for the Cloud Foundry step. Compromise of the credentials exposes all permissions granted to that identity.
 
+**Trust the Cloud Foundry endpoint:** The workflow passes the BTP output `cf_api_url` to the Cloud Foundry provider without restricting its scheme or hostname. Follow the [endpoint verification guidance in Unit 4 Lesson 1](../lesson_1/README.md#cloud-foundry-provider-configuration) before running the sample. Protect the configuration, runner environment, and BTP output handover from modification by untrusted parties. A malicious endpoint can direct authentication to an attacker even over HTTPS. For production, enforce HTTPS and an explicitly approved set of API endpoints before configuring the provider, and keep TLS certificate validation enabled. These checks are not implemented by this sample; this documentation does not prevent credential disclosure.
+
 The sample does not implement separate automation identities, least-privilege role assignments, or credential rotation. Platform audit records identify the shared authenticated user, so they alone cannot distinguish a workflow run from that user's manual actions. GitHub issue, approval, and run records provide additional context, but require correlation with platform logs.
 
 Before adapting this example for production:
@@ -144,6 +146,28 @@ Before adapting this example for production:
 - Retain and correlate platform audit logs with the GitHub requester, approver, workflow run, and deployed revision so actions can be traced to a specific automation execution.
 
 These are requirements for adapting the demo, not controls implemented by this sample. Documenting the shortcut does not reduce the permissions of the configured identity.
+
+**Issue and workflow visibility:** This demo collects a space manager's email in an issue and posts account and space URLs back to that issue. Workflow logs can also contain submitted values and infrastructure identifiers. For a runnable exercise, use a private repository restricted to the intended participants and an isolated trial account. For public demonstrations, use synthetic requests and example outputs; synthetic emails will not provision real user roles. Approval gates do not hide submitted issue content.
+
+Before adapting this pattern for production, collect personal information through an access-controlled channel, restrict access to provisioning results and logs, and avoid logging personal information unnecessarily. URLs and account IDs are not credentials, but can reveal organizational context. This guidance does not enforce access restrictions or prevent disclosure on its own.
+
+### State and cleanup limitations
+
+This workflow demonstrates provisioning and handover only. With the supplied Terraform configurations, both the BTP and Cloud Foundry state files are stored locally on the temporary runner and are lost after the job; the created cloud resources remain. Rerunning a request can create additional resources because a fresh state generates a new subaccount UUID. The workflow provides no subsequent drift checks or Terraform destroy path for previously created resources.
+
+Use an isolated trial account, record the created resources, and clean them up manually after the exercise, including resources left by failed or cancelled runs. Inspect the trial account after a failure even if no success comment was posted to the issue. Remove Cloud Foundry space resources before the BTP resources that contain them. Alternatively, supported resources can be imported into a new Terraform state to restore management. The later lessons' local `terraform destroy` instructions require the corresponding state; a fresh checkout cannot destroy resources created by this workflow.
+
+The sample uses `cancel-in-progress: false` so a newer request does not automatically cancel an active provisioning run. Manual cancellation, timeouts, and failures can still leave partial infrastructure. The shared concurrency group is not a durable request queue: newer requests can replace pending runs, so run this demo one request at a time and check each run's status.
+
+When required reviewers are configured, environment approval approves the request before execution, not a generated Terraform plan. Each `apply -auto-approve` calculates and executes its plan without a separate plan review. Terraform does not automatically roll back changes after an error, even with persistent state.
+
+Before extending this demo for ongoing infrastructure management:
+
+- Configure a persistent, access-controlled, encrypted remote backend with state locking. Use separate stable state keys or workspaces for each project's BTP and Cloud Foundry configurations, and reuse them on retries and updates. Do not use a new workflow run ID as the state identifier. State and saved plans can contain sensitive data; do not commit them to Git.
+- Generate and review a saved plan before applying that exact plan for each configuration. The Cloud Foundry stage needs the outputs of the BTP stage.
+- Use the retained state for drift checks and a documented destroy process, removing Cloud Foundry resources before BTP resources. Inspect and reconcile partial deployments before retrying; neither state locking nor workflow concurrency provides automatic rollback.
+
+These extensions are not implemented by this teaching sample. This documentation explains the limitations; it does not preserve state or clean up resources automatically.
 
 ### Demo flow and samples
 

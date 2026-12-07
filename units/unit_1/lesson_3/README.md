@@ -51,6 +51,10 @@ If you want to use the one called `Terraform devcontainer - with env file` you m
 
 > [!WARNING]
 > Use credentials for a dedicated learning identity as described in the [authentication limitations](../../../README.md#authentication-limitations). Do not disable MFA on your personal or corporate identity for this course. The file below contains plaintext passwords; never commit or share it, and remove it after the exercises.
+>
+> The env-file option makes these credentials available to processes in the container, including startup commands and VS Code extensions running there. Use it only with container images, extensions, and tools you trust. Anyone with access to the Docker daemon can also read the configured values through `docker inspect`. The `.gitignore` entry helps prevent accidental commits; it does not encrypt the file or restrict access to it.
+>
+> After the exercises, revoke or rotate the learning credentials, delete `.devcontainer/devcontainer.env`, and remove the course container through Docker Desktop or `docker rm <container-name-or-id>` after stopping it. Deleting the file or stopping the container alone does not remove the credentials stored in the container configuration.
 
 Open the cloned repository and create a new file called `devcontainer.env` file in the `.devcontainer/` directory (**not** the `.devcontainer/with_env_file/` directory), with the following environment variables:
 

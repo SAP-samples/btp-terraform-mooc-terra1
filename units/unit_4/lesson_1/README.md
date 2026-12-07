@@ -66,6 +66,9 @@ variable "cf_api_url" {
 }
 ```
 
+> [!WARNING]
+> **Trust the Cloud Foundry endpoint before authenticating.** This sample accepts `cf_api_url` without restricting its scheme or hostname. Before running Terraform, verify that it matches the HTTPS API endpoint shown for your Cloud Foundry environment in the SAP BTP cockpit. Only use trusted Terraform configuration, variable files, environment settings, and BTP outputs. A malicious endpoint can direct authentication to an attacker and expose your password, even when it uses HTTPS. Keep TLS certificate validation enabled and use a dedicated learning identity without corporate or production access. This guidance does not enforce endpoint validation.
+
 With the basic provider configuration in place, we must add the necessary information for authentication. According to the *Note* section of the provider [documentation](https://registry.terraform.io/providers/cloudfoundry/cloudfoundry/latest/docs#schema) we can provide username and password as environment variables as we already did it for the Terraform provider for SAP BTP depending on your operating system:
 
 > [!WARNING]
