@@ -2,10 +2,12 @@ name: Project Provisioning
 
 # shortcut: shared BTP/CF credentials simplify this trial demo; use separate, scoped automation identities before production.
 # See ../README.md#demo-security-limitations for required controls; do not use this workflow unchanged in production.
+# shortcut: runner-local state is discarded; see ../README.md#state-and-cleanup-limitations before running or adapting this demo.
 
 concurrency:
   group: dev
-  cancel-in-progress: true
+  # Let an active apply finish when another request arrives.
+  cancel-in-progress: false
 
 on:
   issues:
@@ -27,7 +29,7 @@ jobs:
     steps:
 ####
 # If you want to add a manual approval step instead of using environments on GitHub, uncomment the following lines
-# In Addition remove the environment: dev line from the job definition and the concurrency group definition
+# In addition remove the environment: dev line from the job definition; keep the concurrency group.
 ####
 #      - name: trigger approval
 #        uses: trstringer/manual-approval@v1

@@ -149,6 +149,24 @@ These are requirements for adapting the demo, not controls implemented by this s
 
 Before adapting this pattern for production, collect personal information through an access-controlled channel, restrict access to provisioning results and logs, and avoid logging personal information unnecessarily. URLs and account IDs are not credentials, but can reveal organizational context. This guidance does not enforce access restrictions or prevent disclosure on its own.
 
+### State and cleanup limitations
+
+This workflow demonstrates provisioning and handover only. With the supplied Terraform configurations, both the BTP and Cloud Foundry state files are stored locally on the temporary runner and are lost after the job; the created cloud resources remain. Rerunning a request can create additional resources because a fresh state generates a new subaccount UUID. The workflow provides no subsequent drift checks or Terraform destroy path for previously created resources.
+
+Use an isolated trial account, record the created resources, and clean them up manually after the exercise, including resources left by failed or cancelled runs. Inspect the trial account after a failure even if no success comment was posted to the issue. Remove Cloud Foundry space resources before the BTP resources that contain them. Alternatively, supported resources can be imported into a new Terraform state to restore management. The later lessons' local `terraform destroy` instructions require the corresponding state; a fresh checkout cannot destroy resources created by this workflow.
+
+The sample uses `cancel-in-progress: false` so a newer request does not automatically cancel an active provisioning run. Manual cancellation, timeouts, and failures can still leave partial infrastructure. The shared concurrency group is not a durable request queue: newer requests can replace pending runs, so run this demo one request at a time and check each run's status.
+
+When required reviewers are configured, environment approval approves the request before execution, not a generated Terraform plan. Each `apply -auto-approve` calculates and executes its plan without a separate plan review. Terraform does not automatically roll back changes after an error, even with persistent state.
+
+Before extending this demo for ongoing infrastructure management:
+
+- Configure a persistent, access-controlled, encrypted remote backend with state locking. Use separate stable state keys or workspaces for each project's BTP and Cloud Foundry configurations, and reuse them on retries and updates. Do not use a new workflow run ID as the state identifier. State and saved plans can contain sensitive data; do not commit them to Git.
+- Generate and review a saved plan before applying that exact plan for each configuration. The Cloud Foundry stage needs the outputs of the BTP stage.
+- Use the retained state for drift checks and a documented destroy process, removing Cloud Foundry resources before BTP resources. Inspect and reconcile partial deployments before retrying; neither state locking nor workflow concurrency provides automatic rollback.
+
+These extensions are not implemented by this teaching sample. This documentation explains the limitations; it does not preserve state or clean up resources automatically.
+
 ### Demo flow and samples
 
 The flow is:
