@@ -131,6 +131,8 @@ To make things more tangible we created a sample setup of this lesson using [Git
 
 The sample deliberately reuses `BTP_USERNAME` and `BTP_PASSWORD` for both BTP provisioning and Cloud Foundry authentication (`CF_USER` and `CF_PASSWORD`). This simplifies course setup but is a security shortcut. When the configured user is a global-account administrator, the workflow can exercise those broad privileges on every run, including privileges unnecessary for the Cloud Foundry step. Compromise of the credentials exposes all permissions granted to that identity.
 
+**Trust the Cloud Foundry endpoint:** The workflow passes the BTP output `cf_api_url` to the Cloud Foundry provider without restricting its scheme or hostname. Follow the [endpoint verification guidance in Unit 4 Lesson 1](../lesson_1/README.md#cloud-foundry-provider-configuration) before running the sample. Protect the configuration, runner environment, and BTP output handover from modification by untrusted parties. A malicious endpoint can direct authentication to an attacker even over HTTPS. For production, enforce HTTPS and an explicitly approved set of API endpoints before configuring the provider, and keep TLS certificate validation enabled. These checks are not implemented by this sample; this documentation does not prevent credential disclosure.
+
 The sample does not implement separate automation identities, least-privilege role assignments, or credential rotation. Platform audit records identify the shared authenticated user, so they alone cannot distinguish a workflow run from that user's manual actions. GitHub issue, approval, and run records provide additional context, but require correlation with platform logs.
 
 Before adapting this example for production:
